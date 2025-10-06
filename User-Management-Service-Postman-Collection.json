@@ -1,0 +1,490 @@
+{
+  "info": {
+    "name": "User Management Service API",
+    "description": "Complete API testing collection for User Man                "    pm.environment.set('created_user_id', responseJson.userId);",
+                "    pm.environment.set('created_username', responseJson.username);",
+                "    pm.environment.set('created_email', responseJson.email);",
+                "    pm.environment.set('current_user_id', '1');",
+                "    pm.environment.set('user_roles', 'ADMIN');  // Set as ADMIN for testing admin endpoints"nt Service with automated test scripts and environment configurations",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "version": "1.0.0"
+  },
+  "auth": {
+    "type": "noauth"
+  },
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "exec": [
+          "// Set dynamic headers for user authentication",
+          "if (pm.environment.get('current_user_id')) {",
+          "    pm.request.headers.add({key: 'X-User-ID', value: pm.environment.get('current_user_id')});",
+          "}",
+          "if (pm.environment.get('user_roles')) {",
+          "    pm.request.headers.add({key: 'X-User-Roles', value: pm.environment.get('user_roles')});",
+          "}",
+          "",
+          "// Set request timestamp",
+          "pm.environment.set('timestamp', new Date().toISOString());"
+        ],
+        "type": "text/javascript"
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "{{base_url}}/api/v1"
+    }
+  ],
+  "item": [
+    {
+      "name": "Health Check",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/actuator/health",
+          "host": ["{{baseUrl}}"],
+          "path": ["actuator", "health"]
+        },
+        "description": "Check service health status"
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Health check - Status code is 200', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test('Health check - Response time is less than 1000ms', function () {",
+              "    pm.expect(pm.response.responseTime).to.be.below(1000);",
+              "});",
+              "",
+              "pm.test('Health check - Service is UP', function () {",
+              "    const responseJson = pm.response.json();",
+              "    pm.expect(responseJson.status).to.eql('UP');",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ]
+    },
+    {
+      "name": "User Registration",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n    \"username\": \"{{$randomUserName}}\",\n    \"email\": \"{{$randomEmail}}\",\n    \"password\": \"Password123!\",\n    \"firstName\": \"{{$randomFirstName}}\",\n    \"lastName\": \"{{$randomLastName}}\",\n    \"phoneNumber\": \"{{$randomPhoneNumber}}\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/users/register",
+          "host": ["{{baseUrl}}"],
+          "path": ["users", "register"]
+        },
+        "description": "Register a new user in the system"
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('User Registration - Status code is 200', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test('User Registration - Response time is acceptable', function () {",
+              "    pm.expect(pm.response.responseTime).to.be.below(3000);",
+              "});",
+              "",
+              "pm.test('User Registration - Response has required fields', function () {",
+              "    const responseJson = pm.response.json();",
+              "    pm.expect(responseJson).to.have.property('userId');",
+              "    pm.expect(responseJson).to.have.property('username');",
+              "    pm.expect(responseJson).to.have.property('email');",
+              "    pm.expect(responseJson).to.have.property('message');",
+              "});",
+              "",
+              "pm.test('User Registration - Message indicates success', function () {",
+              "    const responseJson = pm.response.json();",
+              "    pm.expect(responseJson.message).to.include('successfully');",
+              "});",
+              "",
+              "// Store created user data for subsequent requests",
+              "if (pm.response.code === 200) {",
+              "    const responseJson = pm.response.json();",
+              "    pm.environment.set('created_user_id', responseJson.userId);",
+              "    pm.environment.set('created_username', responseJson.username);",
+              "    pm.environment.set('created_email', responseJson.email);",
+              "    pm.environment.set('current_user_id', '1');",
+              "    pm.environment.set('user_roles', 'USER');",
+              "}"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Get User by ID",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/users/{{created_user_id}}",
+          "host": ["{{baseUrl}}"],
+          "path": ["users", "{{created_user_id}}"]
+        },
+        "description": "Retrieve user details by ID"
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Get User - Status code is 200', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test('Get User - Response time is acceptable', function () {",
+              "    pm.expect(pm.response.responseTime).to.be.below(2000);",
+              "});",
+              "",
+              "pm.test('Get User - Response has user details', function () {",
+              "    const responseJson = pm.response.json();",
+              "    pm.expect(responseJson).to.have.property('id');",
+              "    pm.expect(responseJson).to.have.property('username');",
+              "    pm.expect(responseJson).to.have.property('email');",
+              "    pm.expect(responseJson).to.have.property('firstName');",
+              "    pm.expect(responseJson).to.have.property('lastName');",
+              "});",
+              "",
+              "pm.test('Get User - Email format is valid', function () {",
+              "    const responseJson = pm.response.json();",
+              "    pm.expect(responseJson.email).to.match(/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/);",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Update User",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n    \"firstName\": \"Updated\",\n    \"lastName\": \"Name\",\n    \"phoneNumber\": \"9876543210\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/users/profile/{{created_user_id}}",
+          "host": ["{{baseUrl}}"],
+          "path": ["users", "profile", "{{created_user_id}}"]
+        },
+        "description": "Update user information"
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Update User - Status code is 200', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test('Update User - Response time is acceptable', function () {",
+              "    pm.expect(pm.response.responseTime).to.be.below(2000);",
+              "});",
+              "",
+              "pm.test('Update User - Fields are updated', function () {",
+              "    const responseJson = pm.response.json();",
+              "    pm.expect(responseJson.firstName).to.eql('Updated');",
+              "    pm.expect(responseJson.lastName).to.eql('Name');",
+              "    pm.expect(responseJson.phoneNumber).to.eql('9876543210');",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Change Password",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n    \"currentPassword\": \"Password123!\",\n    \"newPassword\": \"NewPassword123!\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/users/{{created_user_id}}/password",
+          "host": ["{{baseUrl}}"],
+          "path": ["users", "{{created_user_id}}", "password"]
+        },
+        "description": "Change user password"
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Change Password - Status code is 200', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test('Change Password - Success message returned', function () {",
+              "    const responseJson = pm.response.json();",
+              "    pm.expect(responseJson.message).to.include('successfully');",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Get All Users",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/users?page=0&size=10",
+          "host": ["{{baseUrl}}"],
+          "path": ["users"],
+          "query": [
+            {
+              "key": "page",
+              "value": "0"
+            },
+            {
+              "key": "size",
+              "value": "10"
+            }
+          ]
+        },
+        "description": "Get paginated list of all users (Admin only)"
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "exec": [
+              "// Set admin role for this request",
+              "pm.environment.set('user_roles', 'ADMIN');"
+            ],
+            "type": "text/javascript"
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Get All Users - Status code is 200', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test('Get All Users - Response is array', function () {",
+              "    const responseJson = pm.response.json();",
+              "    pm.expect(responseJson).to.be.an('array');",
+              "});",
+              "",
+              "pm.test('Get All Users - Contains user data', function () {",
+              "    const responseJson = pm.response.json();",
+              "    if (responseJson.length > 0) {",
+              "        pm.expect(responseJson[0]).to.have.property('id');",
+              "        pm.expect(responseJson[0]).to.have.property('username');",
+              "        pm.expect(responseJson[0]).to.have.property('email');",
+              "    }",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Search Users",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/users/search?searchTerm={{created_username}}",
+          "host": ["{{baseUrl}}"],
+          "path": ["users", "search"],
+          "query": [
+            {
+              "key": "searchTerm",
+              "value": "{{created_username}}"
+            }
+          ]
+        },
+        "description": "Search users by username or email"
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Search Users - Status code is 200', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test('Search Users - Results contain search term', function () {",
+              "    const responseJson = pm.response.json();",
+              "    const searchTerm = pm.environment.get('created_username');",
+              "    if (responseJson.length > 0) {",
+              "        const found = responseJson.some(user => ",
+              "            user.username.includes(searchTerm) || user.email.includes(searchTerm)",
+              "        );",
+              "        pm.expect(found).to.be.true;",
+              "    }",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Internal - Get User by Email",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/internal/users/by-email/{{created_email}}",
+          "host": ["{{baseUrl}}"],
+          "path": ["internal", "users", "by-email", "{{created_email}}"]
+        },
+        "description": "Internal service endpoint to get user by email"
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Internal Get User - Status code is 200', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test('Internal Get User - Email matches query', function () {",
+              "    const responseJson = pm.response.json();",
+              "    const queryEmail = pm.environment.get('created_email');",
+              "    pm.expect(responseJson.email).to.eql(queryEmail);",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Error Test - Invalid User ID",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/users/99999",
+          "host": ["{{baseUrl}}"],
+          "path": ["users", "99999"]
+        },
+        "description": "Test error handling for non-existent user"
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Error Test - Status code is 404', function () {",
+              "    pm.response.to.have.status(404);",
+              "});",
+              "",
+              "pm.test('Error Test - Error response structure', function () {",
+              "    const responseJson = pm.response.json();",
+              "    pm.expect(responseJson).to.have.property('timestamp');",
+              "    pm.expect(responseJson).to.have.property('status');",
+              "    pm.expect(responseJson).to.have.property('error');",
+              "    pm.expect(responseJson).to.have.property('message');",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Error Test - Invalid Registration Data",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n    \"username\": \"\",\n    \"email\": \"invalid-email\",\n    \"password\": \"123\",\n    \"firstName\": \"\",\n    \"lastName\": \"\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/users/register",
+          "host": ["{{baseUrl}}"],
+          "path": ["users", "register"]
+        },
+        "description": "Test validation errors with invalid registration data"
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Validation Error - Status code is 400', function () {",
+              "    pm.response.to.have.status(400);",
+              "});",
+              "",
+              "pm.test('Validation Error - Contains validation messages', function () {",
+              "    const responseJson = pm.response.json();",
+              "    pm.expect(responseJson).to.have.property('message');",
+              "    pm.expect(responseJson.message).to.be.a('string');",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ]
+    }
+  ]
+}

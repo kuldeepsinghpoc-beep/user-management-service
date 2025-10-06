@@ -1,0 +1,61 @@
+{
+  "id": "development-environment",
+  "name": "Development Environment",
+  "values": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:8080",
+      "enabled": true,
+      "type": "default"
+    },
+    {
+      "key": "current_user_id",
+      "value": "1",
+      "enabled": true,
+      "type": "default"
+    },
+    {
+      "key": "user_roles",
+      "value": "USER",
+      "enabled": true,
+      "type": "default"
+    },
+    {
+      "key": "admin_user_id",
+      "value": "1",
+      "enabled": true,
+      "type": "default"
+    },
+    {
+      "key": "admin_roles",
+      "value": "ADMIN",
+      "enabled": true,
+      "type": "default"
+    },
+    {
+      "key": "created_user_id",
+      "value": "",
+      "enabled": true,
+      "type": "default"
+    },
+    {
+      "key": "created_username",
+      "value": "",
+      "enabled": true,
+      "type": "default"
+    },
+    {
+      "key": "created_email",
+      "value": "",
+      "enabled": true,
+      "type": "default"
+    },
+    {
+      "key": "timestamp",
+      "value": "",
+      "enabled": true,
+      "type": "default"
+    }
+  ],
+  "_postman_variable_scope": "environment"
+}

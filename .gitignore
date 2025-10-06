@@ -1,0 +1,106 @@
+# Compiled class files
+*.class
+target/
+*.jar
+*.war
+*.nar
+*.ear
+
+# Log files
+*.log
+logs/
+/logs
+
+# IDE files
+.idea/
+.vscode/
+*.iml
+*.iws
+*.ipr
+.settings/
+.project
+.classpath
+
+# OS files
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+
+# Environment variables
+.env
+.env.*
+!.env.example
+.envrc
+
+# Database files
+*.db
+*.sqlite
+*.sqlite3
+h2/
+
+# Security files
+*.pem
+*.key
+*.p12
+*.jks
+application-prod.properties
+application-prod.yml
+
+# Build tools
+.mvn/wrapper/maven-wrapper.jar
+.gradle/
+build/
+gradle-app.setting
+
+# Docker
+*.tar
+*.tar.gz
+
+# Backup files
+*.bak
+*.backup
+*.tmp
+*~
+
+# Spring Boot
+spring.log
+/tmp
+
+# Test results
+/test-output/
+/test-results/
+
+# Coverage reports
+.nyc_output
+coverage/
+*.lcov
+
+# Dependency directories
+node_modules/
+
+# Package files
+*.tgz
+*.tar.gz
+
+# Runtime data
+pids
+*.pid
+*.seed
+*.pid.lock
+
+# Optional npm cache directory
+.npm
+
+# Optional eslint cache
+.eslintcache
+
+# Temporary folders
+tmp/
+temp/
+
+# Maven
+dependency-reduced-pom.xml
